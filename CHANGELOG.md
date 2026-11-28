@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.2 (2026-11-29)
+
+- 重建元忆 Agent Plugin，修复 marketplace `shortDescription` 在词中断开的问题；插件版本继续与源技能版本同步。
+- 记忆格式、索引格式、CLI 参数、MCP 工具和退出码不变；1.0.1 可直接升级。
+
 ## v1.0.1 (2026-11-28)
 
 - **局域网传输边界**：`references/lan-mode.md` 新增 4.5.1，明确 `serve` 的 MCP 默认是 HTTP 明文，`Authorization: Bearer` 与 `X-Agent-Key` 会随请求在网络上传输；只在可信局域网 / VPN / SSH 隧道内使用，跨网段改用 TLS 反向代理或 SSH 端口转发，`--no-auth` 只用于一次性排障。
