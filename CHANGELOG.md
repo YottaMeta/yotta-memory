@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3 (2026-11-29)
+
+- **CLI 装配提示**：SKILL.md 第 0 步明确按「PATH 中版本匹配的 CLI → 当前技能目录的 `node bin/yotta-memory.js` → 精确版本 npx → 用户确认长期使用后全局安装」解析；不再因 `PATH` 缺命令直接安装。
+- 每条路径都要求回读版本并与已装 `SKILL.md` 的 `version:` 对齐；随包入口可离线、零安装运行。
+- 兼容性：记忆格式、索引格式、命令参数、MCP 工具和退出码不变；1.0.2 可直接升级。
+
 ## v1.0.2 (2026-11-29)
 
 - 重建元忆 Agent Plugin，修复 marketplace `shortDescription` 在词中断开的问题；插件版本继续与源技能版本同步。
