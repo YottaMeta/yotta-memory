@@ -27,6 +27,11 @@ function withStore(fn) {
   }
 }
 
+function daysAgo(n) {
+  const d = new Date(Date.now() - n * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
 function entry(index, created, extra) {
   return Object.assign({
     file: 'facts/2026/11/2026-11-11-' + String(index + 1).padStart(4, '0') + '.md',
@@ -60,7 +65,7 @@ test('type pressure reports total, stale, archive candidates and 30-day growth',
     const entries = [
       entry(0, '2025-01-01'),
       entry(1, '2025-02-01'),
-      entry(2, '2026-11-01'),
+      entry(2, daysAgo(10)),
     ];
     writeIndex(root, entries);
     memory.saveConfig({ memory_home: root, backup_setup_choice: 'manual' });
@@ -79,7 +84,7 @@ test('type pressure reports total, stale, archive candidates and 30-day growth',
 test('large stale type pressure with archive candidates becomes actionable warning', () => {
   withStore((root) => {
     const entries = [];
-    for (let i = 0; i < 600; i++) entries.push(entry(i, i < 400 ? '2025-01-01' : '2026-11-01'));
+    for (let i = 0; i < 600; i++) entries.push(entry(i, i < 400 ? '2025-01-01' : daysAgo(10)));
     writeIndex(root, entries);
     memory.saveConfig({ memory_home: root, backup_setup_choice: 'manual' });
 
