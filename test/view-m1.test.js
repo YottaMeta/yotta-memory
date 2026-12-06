@@ -206,6 +206,33 @@ test('view M1 edit undo restores the previous version and keeps a redo snapshot'
   assert.strictEqual(after.data.entries[0].statement, '原文 A');
 });
 
+test('view M1 undo keeps a distinct redo snapshot when timestamps collide', async (t) => {
+  const ctx = await setup(t);
+  await unlockAndAuthorize(ctx.port);
+
+  await viewApi(ctx.port, '/api/memory/create', { type: 'FACT', subject: 'undo-collision', statement: '原文 A' });
+  const list = await viewApi(ctx.port, '/api/entries', { query: 'undo-collision' });
+  const file = list.data.entries[0].file;
+
+  const originalToISOString = Date.prototype.toISOString;
+  Date.prototype.toISOString = () => '2026-12-06T00:00:00.000Z';
+  try {
+    const upd = await viewApi(ctx.port, '/api/memory/update', { file: file, subject: 'undo-collision（改）', statement: '新文 B' });
+    assert.strictEqual(upd.status, 200, JSON.stringify(upd.data));
+    const undo = await viewApi(ctx.port, '/api/memory/restore', { ref: upd.data.undo });
+    assert.strictEqual(undo.status, 200, JSON.stringify(undo.data));
+    assert.ok(undo.data.redo, 'undo must keep a redo snapshot');
+    assert.notStrictEqual(undo.data.redo, upd.data.undo);
+    assert.ok(fs.existsSync(path.join(ctx.home, undo.data.redo)), 'redo snapshot must exist');
+  } finally {
+    Date.prototype.toISOString = originalToISOString;
+  }
+
+  const after = await viewApi(ctx.port, '/api/entries', { query: 'undo-collision' });
+  assert.strictEqual(after.data.entries[0].subject, 'undo-collision');
+  assert.strictEqual(after.data.entries[0].statement, '原文 A');
+});
+
 test('view M1 syncs a mirrored markdown body on edit but preserves long-form bodies', async (t) => {
   const ctx = await setup(t);
   await unlockAndAuthorize(ctx.port);

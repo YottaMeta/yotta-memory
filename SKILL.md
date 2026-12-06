@@ -1,7 +1,7 @@
 ---
 name: yotta-memory
 description: 元忆 —— 数据永不出你本机的下一代记忆引擎。文件式、零依赖、可 diff / 可回滚：让任何 AI 智能体活过会话，开工 recall 恢复上下文、重要信息 remember 落盘、收工归档。类型体系 FACT（公共共享）/ PREF / BOUND / COMMIT（私密隔离，AES-256-GCM 信封加密）。触发：记住、别忘了、记一笔、记忆、remember、recall、跨会话、上次说到、续测、交接、归档、记忆盘、共享记忆、局域网记忆、画像、开工上下文、长期理解摘要、近期走廊、会话闭环、记忆守则、profile、context、越用越懂、语义检索、反馈、维护、反馈调权、maintain、distill、explain、压缩遗忘、consolidate、周期摘要、自动合并、分类型衰减、备份、backup、防误删、doctor、事务快照、恢复演练、记忆库安全扫描、上下文压缩审计。边界：不做云端同步、不做知识库检索、不替代元钥 / 元信；不用于未授权读取其它智能体的私密记忆。
-version: 1.0.4
+version: 1.0.5
 license: MIT
 ---
 
@@ -88,7 +88,7 @@ license: MIT
 | `yotta-memory forget <文件>` | 移入 `.trash/<时间>/` 回收区并写审计，不物理删除 |
 | `yotta-memory maintain [--dry-run\|--apply] [--dedup] [--capacity] [--rules]` | 自组织：统一效用分 + 归档 / 遗忘候选 / 去重；默认 dry-run |
 | `yotta-memory consolidate [--apply] [--undo <batch>] [--batches]` | 周期摘要压缩；默认提案，`--undo` 回滚 |
-| `yotta-memory doctor [--json] [--runtime] [--baseline]` | 开工体检；严重异常时锁定破坏性写入 |
+| `yotta-memory doctor [--json] [--quick] [--runtime] [--baseline]` | 开工体检；`--quick` 只查版本 / 库位置 / 身份 / 密钥并输出单行结论；严重异常时锁定破坏性写入 |
 | `yotta-memory backup volumes / setup --dir <目录> / status / create / list / doctor / restore <ID> --to <目录> / drill` | 异卷备份、校验、恢复与恢复演练 |
 | `yotta-memory scan [--gate <级别>] [--quarantine --yes] [--restore]` | 记忆库安全扫描；默认只报告 |
 | `yotta-memory view [--port 8788]` | 用户查看平台：口令解锁后浏览 / 搜索 / 导出全部记忆，授权 / 吊销 AI，重设口令 |
