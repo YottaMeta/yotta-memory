@@ -63,6 +63,62 @@ test('forgetCore moves a memory into .trash instead of deleting it permanently',
   }
 });
 
+test('forgetCore --dry-run previews without moving files or touching the index', () => {
+  const root = tmpdir('ytm-forget-dry-run-');
+  const rel = 'facts/2026-09-12-0001.md';
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'dry-run fixture', 'utf8');
+  const indexFile = path.join(root, 'index.json');
+  fs.writeFileSync(indexFile, JSON.stringify({
+    version: 4,
+    entries: [{ file: rel, type: 'FACT', subject: 'dry-run', statement: '' }],
+  }), 'utf8');
+  const before = fs.readFileSync(indexFile, 'utf8');
+
+  try {
+    const result = memory.forgetCore(rel, { selfAgent: 'codex', root: root, dryRun: true });
+    assert.strictEqual(result.error, false);
+    assert.strictEqual(result.dryRun, true);
+    assert.match(result.text, /预演/);
+    assert.match(result.text, /未改动任何文件/);
+    assert.strictEqual(fs.existsSync(file), true);
+    assert.strictEqual(fs.existsSync(path.join(root, '.trash')), false);
+    assert.strictEqual(fs.readFileSync(indexFile, 'utf8'), before);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('forget CLI propagates --dry-run instead of silently deleting', () => {
+  const root = tmpdir('ytm-forget-cli-dry-run-');
+  const rel = 'facts/2026-09-12-0001.md';
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'cli dry-run fixture', 'utf8');
+  const indexFile = path.join(root, 'index.json');
+  fs.writeFileSync(indexFile, JSON.stringify({
+    version: 4,
+    entries: [{ file: rel, type: 'FACT', subject: 'cli-dry-run', statement: '' }],
+  }), 'utf8');
+  const before = fs.readFileSync(indexFile, 'utf8');
+
+  try {
+    const cli = path.join(__dirname, '..', 'bin', 'yotta-memory.js');
+    const result = spawnSync(process.execPath, [cli, 'forget', rel, '--dry-run', '--agent', 'codex'], {
+      encoding: 'utf8',
+      env: { ...process.env, YOTTA_MEMORY_HOME: root },
+    });
+    assert.strictEqual(result.status, 0, result.stderr + result.stdout);
+    assert.match(result.stdout, /预演/);
+    assert.strictEqual(fs.existsSync(file), true);
+    assert.strictEqual(fs.existsSync(path.join(root, '.trash')), false);
+    assert.strictEqual(fs.readFileSync(indexFile, 'utf8'), before);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('forget CLI propagates --unsafe for explicitly authorized private cleanup', () => {
   const root = tmpdir('ytm-forget-unsafe-');
   const rel = 'private/gon-mimo/commits/2026-09-13-0004.md.enc';
