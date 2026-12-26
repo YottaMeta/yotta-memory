@@ -1,7 +1,7 @@
 ---
 name: yotta-memory
 description: 元忆 —— 数据永不出你本机的下一代记忆引擎。文件式、零依赖、可 diff / 可回滚：让任何 AI 智能体活过会话，开工 recall 恢复上下文、重要信息 remember 落盘、收工归档。类型体系 FACT（公共共享）/ PREF / BOUND / COMMIT（私密隔离，AES-256-GCM 信封加密）。触发：记住、别忘了、记一笔、记忆、remember、recall、跨会话、上次说到、续测、交接、归档、记忆盘、共享记忆、局域网记忆、画像、开工上下文、长期理解摘要、近期走廊、会话闭环、记忆守则、profile、context、越用越懂、语义检索、反馈、维护、反馈调权、maintain、distill、explain、压缩遗忘、consolidate、周期摘要、自动合并、分类型衰减、备份、backup、防误删、doctor、事务快照、恢复演练、记忆库安全扫描、上下文压缩审计。边界：不做云端同步、不做知识库检索、不替代元钥 / 元信；不用于未授权读取其它智能体的私密记忆。
-version: 1.0.6
+version: 1.0.7
 license: MIT
 ---
 
@@ -26,21 +26,21 @@ license: MIT
 
 - `yotta-memory`：引擎 CLI，读写记忆库。`npx -y @yottameta/yotta-memory` 只临时运行引擎，不安装技能。
 - `yotta-memory-install`：技能安装器。安装或更新技能：`npx -y --package @yottameta/yotta-memory yotta-memory-install --agent <name>`（或 `--dir <技能目录>`）。目标基目录 / 技能目录是符号链接（含 Windows junction）时 fail-closed 拒绝，不写穿 Hub 链接。
+- 普通安装器、ClawHub 与渠道安装器安装技能时不会复制 `bin/`；技能目录没有 `bin/yotta-memory.js` 是正常形态，CLI 由全局安装或精确版本 `npx` 提供。
 
 更新顺序：先按第 0 步选择当前可用入口并记录版本 → 需要更新全局 CLI 时按第 0 步执行 → 再用上面的安装器升级技能 → 用同一入口核对版本与已装 `SKILL.md` 的 `version:`；两者不一致时不得声称更新成功。
 
 ### 开工第一步（每次会话先做）
 
-**第 0 步：CLI 就绪**
+**第 0 步：CLI 就绪（智能体主动完成）**
 
-按下面的顺序解析，能用的第一个入口即可，不因 `PATH` 缺命令就直接全局安装：
+按下面的顺序解析，首个可用且版本一致的入口即用。不要把安装步骤推给用户：
 
 1. `PATH` 中已有 `yotta-memory`：运行 `yotta-memory --version`；版本与已装 `SKILL.md` 的 `version:` 一致 → 直接使用。
-2. `PATH` 缺失或版本不一致：当前技能根目录含 `bin/yotta-memory.js` 时，在该目录运行 `node bin/yotta-memory.js --version`；版本一致 → 本次会话用这个随包入口（离线、零安装）。
-3. 随包入口也不存在：🔒 征得同意后临时运行 `npx -y @yottameta/yotta-memory@<技能版本> --version`（需要联网）。
-4. 确认需要长期使用时：🔒 征得同意后运行 `npm i -g @yottameta/yotta-memory@<技能版本>`，再回到第 1 步回读版本；三条命令入口都必须与已装 SKILL 对齐。
-
-任一入口不可执行或版本不一致时，明确报告已尝试的入口与下一步，不继续读写记忆库。
+2. `PATH` 缺失或版本不一致：仅当当前技能根目录**实际存在** `bin/yotta-memory.js`（例如 npm 解包、r0 / OpenCode 运行时已补齐）时，在该目录运行 `node bin/yotta-memory.js --version`；版本一致 → 本次会话用这个入口。**不得假设普通安装器 / ClawHub / 渠道安装器安装后的技能目录有 `bin/`。**
+3. 没有可用入口：**由智能体主动执行** `npm i -g @yottameta/yotta-memory@<技能版本>`，再回到第 1 步确认版本；不需要先问用户是否愿意安装。若宿主或系统权限策略拦截全局安装，只按宿主批准流程完成权限确认，不把命令改写成让用户手工安装。
+4. 只有全局安装确实不可用（无 npm、无网络或权限不允许）时，才用 `npx -y @yottameta/yotta-memory@<技能版本>` 精确版本兜底；明确告知用户这次是临时运行，下次会话仍按本步重新解析。无论走全局安装还是 npx 兜底，最终都要回读版本并与已装 `SKILL.md` 的 `version:` 对齐。
+5. 任一入口不可执行或版本不一致时，明确报告已尝试的入口与下一步，不继续读写记忆库。
 
 **A. 确认记忆库位置**（避免「recall 读空库 / 错库」）
 
