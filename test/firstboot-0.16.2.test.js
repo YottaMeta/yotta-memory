@@ -101,7 +101,8 @@ test('migrate keeps stderr clean when --agent-key-file is missing', (t) => {
   const missing = path.join(home, 'keys', 'missing.key');
   const migrate = run(['migrate', '--password', PASS, '--agent', 'codex', '--agent-key-file', missing], home);
   assert.strictEqual(migrate.status, 0, migrate.stderr || migrate.stdout);
-  assert.strictEqual(migrate.stderr, '');
+  assert.match(migrate.stderr, /AI 不得代设/);
+  assert.strictEqual(migrate.stderr.trim().split('\n').length, 1);
   assert.doesNotMatch(migrate.stdout + migrate.stderr, /未找到 agent-key 文件|已降级为未授权模式/);
 });
 

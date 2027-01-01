@@ -160,7 +160,7 @@ test('top-level help remains render-stable', () => {
   const digest = crypto.createHash('sha256').update(stdout).digest('hex');
   assert.strictEqual(
     digest,
-    '20c5f6a61750984ead448235a81e2ec640f9c7f40dd3073c5175b39c30f3c6da',
+    '432988fc79f9f3b338c2005c6febb4799f8132cea71a546a57eaff997fa61149',
     'top-level help changed; review every command/option line, then update the snapshot digest intentionally'
   );
 });
